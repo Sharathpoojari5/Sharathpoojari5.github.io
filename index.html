@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sharath Poojari | Project Game</title>
+<style>
+  body { font-family: system-ui, sans-serif; background:#0d1117; color:#e6edf3; margin:0; padding:24px; }
+  h1 { margin-top:0; }
+  .worlds { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:20px; }
+  button { background:#238636; color:#fff; border:0; padding:10px 16px; border-radius:6px; cursor:pointer; font-size:15px; }
+  button.secondary { background:#30363d; }
+  .card { background:#161b22; border:1px solid #30363d; border-radius:10px; padding:16px; max-width:640px; margin-bottom:16px; }
+  canvas { background:#0b3d1e; border-radius:8px; display:block; margin-top:12px; cursor:pointer; max-width:100%; }
+  .small { color:#8b949e; font-size:14px; }
+  a { color:#58a6ff; }
+</style>
+</head>
+<body>
+<h1>🎮 Sharath Poojari | Project Game</h1>
+<p class="small">Pick a world. Each world is a portrayal of one of my projects.</p>
+
+<div class="worlds">
+  <button onclick="show('w1')">World 1: Cricket</button>
+  <button onclick="show('w2')" class="secondary">World 2: taskpro</button>
+  <button onclick="show('w3')" class="secondary">World 3: Smart Irrigation</button>
+</div>
+
+<div id="w1" class="card">
+  <h2>🏏 World 1: Live Cricket Commentary using AI</h2>
+  <p>Mini game: time your shot. Click the field when the ball reaches the yellow hitting zone.</p>
+  <p class="small">Score: <span id="score">0</span> | Balls left: <span id="balls">5</span></p>
+  <canvas id="c" width="600" height="300"></canvas>
+  <p><button onclick="resetGame()">Play again</button></p>
+  <p class="small"><a href="https://github.com/Sharathpoojari5/LIVE-CRIECKET-COMMENTRY-USING-AI">Open the project on GitHub</a></p>
+</div>
+
+<div id="w2" class="card" style="display:none">
+  <h2>📋 World 2: taskpro</h2>
+  <p>An AI-powered personal "life OS" built with Python (FastAPI) and React. It uses AI to refine your tasks and keep you focused.</p>
+  <p class="small"><a href="https://github.com/Sharathpoojari5/taskpro">Open the project on GitHub</a></p>
+</div>
+
+<div id="w3" class="card" style="display:none">
+  <h2>🌱 World 3: Smart Irrigation</h2>
+  <p>A smart irrigation dashboard with an ESP8266 + STM32 backend, built with Flask and deployed on Render. The ESP8266 device polls the server for commands.</p>
+  <p class="small"><a href="https://github.com/Sharathpoojari5/smart-irrigation">Open the project on GitHub</a></p>
+</div>
+
+<script>
+function show(id) {
+  ['w1','w2','w3'].forEach(function(w){ document.getElementById(w).style.display = (w === id) ? 'block' : 'none'; });
+}
+
+var canvas = document.getElementById('c');
+var ctx = canvas.getContext('2d');
+var score = 0, balls = 5, ballX = 60, speed = 4, active = false, timer = null, busy = false;
+
+function drawField(hit) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#c8a165'; ctx.fillRect(40, 130, 520, 40);
+  ctx.fillStyle = 'rgba(255,215,0,0.45)'; ctx.fillRect(440, 110, 60, 80);
+  ctx.fillStyle = '#e6edf3'; ctx.fillRect(40, 120, 12, 60);
+  ctx.beginPath(); ctx.arc(ballX, 150, 10, 0, Math.PI * 2);
+  ctx.fillStyle = hit ? '#ff7b72' : '#ffffff'; ctx.fill();
+}
+
+function tick() {
+  if (!active) return;
+  ballX += speed;
+  if (ballX > canvas.width + 20) { missBall(); return; }
+  drawField(false);
+  timer = requestAnimationFrame(tick);
+}
+
+function startBall() {
+  if (balls <= 0) { endInnings(); return; }
+  ballX = 60; active = true; busy = false;
+  drawField(false);
+  timer = requestAnimationFrame(tick);
+}
+
+function missBall() {
+  active = false; busy = true;
+  balls--; updateUI();
+  setTimeout(startBall, 800);
+}
+
+function endInnings() {
+  active = false; busy = true;
+  setTimeout(function(){ alert('Innings over! Score: ' + score); }, 100);
+}
+
+canvas.addEventListener('click', function () {
+  if (!active || busy) return;
+  active = false; busy = true;
+  cancelAnimationFrame(timer);
+  if (ballX >= 440 && ballX <= 500) { score += 4; }
+  drawField(true);
+  balls--; updateUI();
+  setTimeout(startBall, 800);
+});
+
+function updateUI() {
+  document.getElementById('score').textContent = score;
+  document.getElementById('balls').textContent = balls;
+}
+
+function resetGame() {
+  cancelAnimationFrame(timer);
+  score = 0; balls = 5; active = false; busy = false;
+  updateUI();
+  startBall();
+}
+
+drawField(false);
+startBall();
+</script>
+</body>
+</html>
